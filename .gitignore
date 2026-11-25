@@ -1,0 +1,26 @@
+
+# Build outputs
+**/bin/
+**/obj/
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# Visual Studio
+.vs/
+
+# User-specific files
+*.user
+*.suo
+
+# .NET User Secrets
+secrets.json
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
