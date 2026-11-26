@@ -24,3 +24,10 @@ secrets.json
 
 # OS files
 .DS_Store
+
+# Local application settings
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# IDE
+.vscode/
