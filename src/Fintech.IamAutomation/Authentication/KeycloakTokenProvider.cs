@@ -1,7 +1,9 @@
 using Fintech.IamAutomation.Configuration;
+using Fintech.IamAutomation.Exceptions;
 using Fintech.IamAutomation.Models;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Fintech.IamAutomation.Authentication;
 
@@ -9,14 +11,17 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 {
     private readonly HttpClient _httpClient;
     private readonly KeycloakOptions _options;
-    
+
     private static readonly TimeSpan TokenExpirationBuffer =
         TimeSpan.FromSeconds(30);
 
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
-    private string? _accessToken;
-    private DateTimeOffset _expiresAt;
+    private sealed record CachedToken(
+        string AccessToken,
+        DateTimeOffset ExpiresAt);
+
+    private CachedToken? _cachedToken;
 
     public KeycloakTokenProvider(
         IHttpClientFactory httpClientFactory,
@@ -27,41 +32,44 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 
         _options = options.Value;
     }
-    
+
     public async Task<string> GetAccessTokenAsync(
         CancellationToken cancellationToken = default)
     {
-        if (IsTokenValid())
-            return _accessToken!;
+        var cachedToken = Volatile.Read(ref _cachedToken);
+
+        if (IsTokenValid(cachedToken))
+            return cachedToken!.AccessToken;
 
         await _semaphore.WaitAsync(cancellationToken);
 
         try
         {
-            if (IsTokenValid())
-                return _accessToken!;
+            cachedToken = Volatile.Read(ref _cachedToken);
 
-            var tokenResponse = await RequestTokenAsync(cancellationToken);
+            if (IsTokenValid(cachedToken))
+                return cachedToken!.AccessToken;
 
-            _accessToken = tokenResponse.AccessToken;
-            _expiresAt = DateTimeOffset.UtcNow
-                .AddSeconds(tokenResponse.ExpiresIn);
+            var newCachedToken = await RequestTokenAsync(cancellationToken);
 
-            return _accessToken;
+            Volatile.Write(ref _cachedToken, newCachedToken);
+
+            return newCachedToken.AccessToken;
         }
         finally
         {
             _semaphore.Release();
         }
     }
-    private bool IsTokenValid()
+
+    private bool IsTokenValid(CachedToken? cachedToken)
     {
-        return !string.IsNullOrWhiteSpace(_accessToken)
+        return cachedToken is not null
                && DateTimeOffset.UtcNow <
-               _expiresAt - TokenExpirationBuffer;
+               cachedToken.ExpiresAt - TokenExpirationBuffer;
     }
-    
-    private async Task<KeycloakTokenResponse> RequestTokenAsync(
+
+    private async Task<CachedToken> RequestTokenAsync(
         CancellationToken cancellationToken)
     {
         var tokenEndpoint =
@@ -76,25 +84,99 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 
         using var content = new FormUrlEncodedContent(formData);
 
+        var requestStartedAt = DateTimeOffset.UtcNow;
+
         using var response = await _httpClient.PostAsync(
             tokenEndpoint,
             content,
             cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessfulTokenResponseAsync(
+            response,
+            cancellationToken);
 
-        var tokenResponse = await response.Content
-            .ReadFromJsonAsync<KeycloakTokenResponse>(
-                cancellationToken: cancellationToken);
+        KeycloakTokenResponse? tokenResponse;
+
+        try
+        {
+            tokenResponse = await response.Content
+                .ReadFromJsonAsync<KeycloakTokenResponse>(
+                    cancellationToken: cancellationToken);
+        }
+        catch (JsonException ex)
+        {
+            throw new KeycloakInvalidResponseException(
+                "Keycloak returned an invalid JSON token response.",
+                ex);
+        }
 
         if (tokenResponse is null ||
             string.IsNullOrWhiteSpace(tokenResponse.AccessToken) ||
-            tokenResponse.ExpiresIn <= 0)
+            tokenResponse.ExpiresIn <= 0 ||
+            !string.Equals(
+                tokenResponse.TokenType,
+                "Bearer",
+                StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException(
-                "Keycloak returned an invalid token response.");
+            throw new KeycloakInvalidResponseException(
+                "Keycloak returned an incomplete or invalid token response.");
         }
 
-        return tokenResponse;
+        var expiresAt = requestStartedAt.AddSeconds(
+            tokenResponse.ExpiresIn);
+
+        return new CachedToken(
+            tokenResponse.AccessToken,
+            expiresAt);
+    }
+
+    private async Task<KeycloakOAuthErrorResponse?> ReadOAuthErrorAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await response.Content
+                .ReadFromJsonAsync<KeycloakOAuthErrorResponse>(
+                    cancellationToken: cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task EnsureSuccessfulTokenResponseAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+            return;
+
+        if ((int)response.StatusCode is >= 500 and <= 599)
+        {
+            throw new HttpRequestException(
+                $"Keycloak is unavailable. HTTP status: {(int)response.StatusCode}.",
+                null,
+                response.StatusCode);
+        }
+
+        if (response.StatusCode is
+            System.Net.HttpStatusCode.BadRequest or
+            System.Net.HttpStatusCode.Unauthorized)
+        {
+            var error = await ReadOAuthErrorAsync(
+                response,
+                cancellationToken);
+
+            throw new KeycloakAuthenticationException(
+                "Keycloak rejected the client authentication request.",
+                error?.Error);
+        }
+
+        throw new HttpRequestException(
+            $"Unexpected HTTP status from Keycloak: {(int)response.StatusCode}.",
+            null,
+            response.StatusCode);
     }
 }

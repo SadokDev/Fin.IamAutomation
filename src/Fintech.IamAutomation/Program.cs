@@ -24,6 +24,7 @@ builder.Services.AddHttpClient(
             .Value;
 
         httpClient.BaseAddress = new Uri(options.BaseUrl);
+        httpClient.Timeout = TimeSpan.FromSeconds(10);
     });
 
 builder.Services.AddHttpClient(
@@ -48,28 +49,7 @@ var app = builder.Build();
 var tokenProvider = app.Services
     .GetRequiredService<IKeycloakTokenProvider>();
 
-var tasks = Enumerable.Range(1, 10)
-    .Select(_ => tokenProvider.GetAccessTokenAsync());
-
-var tokens = await Task.WhenAll(tasks);
-
-Console.WriteLine($"Number of requests: {tokens.Length}");
-
-Console.WriteLine(
-    $"Distinct tokens: {tokens.Distinct().Count()}");
-
-//var firstToken = await tokenProvider.GetAccessTokenAsync();
-
-//var secondToken = await tokenProvider.GetAccessTokenAsync();
-
-//Console.WriteLine(
-    //$"Same token instance: {firstToken == secondToken}");
-
 var accessToken = await tokenProvider.GetAccessTokenAsync();
-
-//Console.WriteLine(
-    //$"Authentication successful. Token length: {accessToken.Length}");
-    Console.WriteLine("Authentication successful.");
 
 var options = app.Services
     .GetRequiredService<IOptions<KeycloakOptions>>()
