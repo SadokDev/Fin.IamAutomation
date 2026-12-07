@@ -4,7 +4,9 @@ public class FakeHttpMessageHandler : HttpMessageHandler
 {
     private readonly Func<HttpRequestMessage,CancellationToken, Task<HttpResponseMessage>> _responseFactory;
     
-    public int RequestCount { get; private set; }
+    private int _requestCount;
+
+    public int RequestCount => Volatile.Read(ref _requestCount);
 
     public FakeHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responseFactory)
@@ -13,7 +15,7 @@ public class FakeHttpMessageHandler : HttpMessageHandler
     }
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        RequestCount++;
+        Interlocked.Increment(ref _requestCount);
         return _responseFactory(request, cancellationToken);
     }
 }

@@ -3,7 +3,6 @@ using Fintech.IamAutomation.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using System.Linq;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -38,22 +37,13 @@ builder.Services.AddHttpClient(
         httpClient.BaseAddress = new Uri(options.BaseUrl);
     });
 
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddSingleton<
     IKeycloakTokenProvider,
     KeycloakTokenProvider>();
 
 var app = builder.Build();
-
-
-
-var tokenProvider = app.Services
-    .GetRequiredService<IKeycloakTokenProvider>();
-
-var accessToken = await tokenProvider.GetAccessTokenAsync();
-
-var options = app.Services
-    .GetRequiredService<IOptions<KeycloakOptions>>()
-    .Value;
 
 Console.WriteLine("Fintech IAM Automation started.");
 

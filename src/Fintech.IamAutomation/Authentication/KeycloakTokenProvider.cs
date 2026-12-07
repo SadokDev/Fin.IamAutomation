@@ -16,6 +16,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
         TimeSpan.FromSeconds(30);
 
     private readonly SemaphoreSlim _semaphore = new(1, 1);
+    private readonly TimeProvider _timeProvider;
 
     private sealed record CachedToken(
         string AccessToken,
@@ -25,12 +26,14 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 
     public KeycloakTokenProvider(
         IHttpClientFactory httpClientFactory,
-        IOptions<KeycloakOptions> options)
+        IOptions<KeycloakOptions> options,
+        TimeProvider timeProvider)
     {
         _httpClient = httpClientFactory.CreateClient(
             KeycloakHttpClientNames.Authentication);
 
         _options = options.Value;
+        _timeProvider = timeProvider;
     }
 
     public async Task<string> GetAccessTokenAsync(
@@ -65,7 +68,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
     private bool IsTokenValid(CachedToken? cachedToken)
     {
         return cachedToken is not null
-               && DateTimeOffset.UtcNow <
+               && _timeProvider.GetUtcNow() <
                cachedToken.ExpiresAt - TokenExpirationBuffer;
     }
 
@@ -84,7 +87,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 
         using var content = new FormUrlEncodedContent(formData);
 
-        var requestStartedAt = DateTimeOffset.UtcNow;
+        var requestStartedAt = _timeProvider.GetUtcNow();
 
         using var response = await _httpClient.PostAsync(
             tokenEndpoint,
