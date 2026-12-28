@@ -20,8 +20,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
         
         var options = Options.Create(keycloakOptions);
@@ -52,7 +51,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var token = await tokenProvider.GetAccessTokenAsync();
@@ -75,8 +75,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
         
         var options = Options.Create(keycloakOptions);
@@ -107,7 +106,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
         
         // Act
         var token1 = await tokenProvider.GetAccessTokenAsync();
@@ -127,8 +127,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -168,7 +167,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            fakeTimeProvider);
+            fakeTimeProvider,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
         
         // Act
         var token1 = await tokenProvider.GetAccessTokenAsync();
@@ -189,8 +189,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
         
         var options = Options.Create(keycloakOptions);
@@ -226,7 +225,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
         
         // Act
         var tasks = Enumerable.Range(0, 10)
@@ -257,8 +257,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -287,7 +286,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<KeycloakAuthenticationException>(
@@ -307,8 +307,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -337,7 +336,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<KeycloakAuthenticationException>(
@@ -357,8 +357,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -380,7 +379,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(
@@ -403,8 +403,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -429,7 +428,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<KeycloakInvalidResponseException>(
@@ -448,8 +448,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -480,7 +479,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<KeycloakInvalidResponseException>(
@@ -504,8 +504,7 @@ public sealed class KeycloakTokenProviderTests
         {
             BaseUrl = "http://localhost:8080/",
             Realm = "fintech",
-            ClientId = "test-client",
-            ClientSecret = "fake-secret"
+            ClientId = "test-client"
         };
 
         var options = Options.Create(keycloakOptions);
@@ -533,7 +532,8 @@ public sealed class KeycloakTokenProviderTests
         var tokenProvider = new KeycloakTokenProvider(
             httpClientFactory,
             options,
-            TimeProvider.System);
+            TimeProvider.System,
+            new FakeKeycloakClientSecretProvider("fake-secret"));
 
         // Act
         var exception = await Assert.ThrowsAsync<KeycloakInvalidResponseException>(
@@ -553,8 +553,7 @@ public async Task GetAccessTokenAsync_ShouldPropagateCancellation_AndAllowRetry(
     {
         BaseUrl = "http://localhost:8080/",
         Realm = "fintech",
-        ClientId = "test-client",
-        ClientSecret = "fake-secret"
+        ClientId = "test-client"
     };
 
     var options = Options.Create(keycloakOptions);
@@ -595,7 +594,8 @@ public async Task GetAccessTokenAsync_ShouldPropagateCancellation_AndAllowRetry(
     var tokenProvider = new KeycloakTokenProvider(
         httpClientFactory,
         options,
-        TimeProvider.System);
+        TimeProvider.System,
+        new FakeKeycloakClientSecretProvider("fake-secret"));
 
     using var cancellationTokenSource = new CancellationTokenSource();
 
@@ -625,8 +625,7 @@ public async Task GetAccessTokenAsync_ShouldThrowOperationCanceledException_When
     {
         BaseUrl = "http://localhost:8080/",
         Realm = "fintech",
-        ClientId = "test-client",
-        ClientSecret = "fake-secret"
+        ClientId = "test-client"
     };
 
     var options = Options.Create(keycloakOptions);
@@ -644,7 +643,7 @@ public async Task GetAccessTokenAsync_ShouldThrowOperationCanceledException_When
     using var httpClient = new HttpClient(handler)
     {
         BaseAddress = new Uri(keycloakOptions.BaseUrl),
-        Timeout = TimeSpan.FromMilliseconds(100)
+        Timeout = TimeSpan.FromSeconds(1)
     };
 
     var httpClientFactory = new FakeHttpClientFactory(httpClient);
@@ -652,7 +651,8 @@ public async Task GetAccessTokenAsync_ShouldThrowOperationCanceledException_When
     var tokenProvider = new KeycloakTokenProvider(
         httpClientFactory,
         options,
-        TimeProvider.System);
+        TimeProvider.System,
+        new FakeKeycloakClientSecretProvider("fake-secret"));
 
     using var cancellationTokenSource = new CancellationTokenSource();
 
@@ -679,8 +679,7 @@ public async Task GetAccessTokenAsync_ShouldThrowAuthenticationException_WhenErr
     {
         BaseUrl = "http://localhost:8080/",
         Realm = "fintech",
-        ClientId = "test-client",
-        ClientSecret = "fake-secret"
+        ClientId = "test-client"
     };
 
     var options = Options.Create(keycloakOptions);
@@ -705,7 +704,8 @@ public async Task GetAccessTokenAsync_ShouldThrowAuthenticationException_WhenErr
     var tokenProvider = new KeycloakTokenProvider(
         httpClientFactory,
         options,
-        TimeProvider.System);
+        TimeProvider.System,
+        new FakeKeycloakClientSecretProvider("fake-secret"));
 
     // Act
     var exception = await Assert.ThrowsAsync<KeycloakAuthenticationException>(
@@ -715,5 +715,92 @@ public async Task GetAccessTokenAsync_ShouldThrowAuthenticationException_WhenErr
     Assert.Null(exception.ErrorCode);
     Assert.Equal(1, handler.RequestCount);
 }
+
+
+[Fact]
+public async Task GetAccessTokenAsync_ShouldPropagateCancellation_WhenWaitingForSemaphore()
+{
+    // Arrange
+    var keycloakOptions = new KeycloakOptions
+    {
+        BaseUrl = "http://localhost:8080/",
+        Realm = "fintech",
+        ClientId = "test-client"
+    };
+
+    var options = Options.Create(keycloakOptions);
+
+    // Signals that the first HTTP request has reached the handler.
+    var requestReceived = new TaskCompletionSource<bool>(
+        TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // Controls when the first HTTP request can complete.
+    var releaseResponse = new TaskCompletionSource<bool>(
+        TaskCreationOptions.RunContinuationsAsynchronously);
+
+    var handler = new FakeHttpMessageHandler(
+        async (_, cancellationToken) =>
+        {
+            requestReceived.TrySetResult(true);
+
+            await releaseResponse.Task.WaitAsync(cancellationToken);
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new
+                {
+                    access_token = "fake-access-token-123",
+                    expires_in = 300,
+                    token_type = "Bearer",
+                    scope = (string?)null
+                })
+            };
+        });
+
+    using var httpClient = new HttpClient(handler)
+    {
+        BaseAddress = new Uri(keycloakOptions.BaseUrl)
+    };
+
+    var httpClientFactory = new FakeHttpClientFactory(httpClient);
+
+    var tokenProvider = new KeycloakTokenProvider(
+        httpClientFactory,
+        options,
+        TimeProvider.System,
+        new FakeKeycloakClientSecretProvider("fake-secret"));
+
+    using var cancellationTokenSource = new CancellationTokenSource();
+
+    // Act 1: First request acquires the semaphore.
+    var firstRequest = tokenProvider.GetAccessTokenAsync();
+
+    // Wait until the first request reaches the HTTP handler.
+    await requestReceived.Task;
+
+    // Act 2: Second request attempts to acquire the semaphore.
+    var secondRequest = tokenProvider.GetAccessTokenAsync(
+        cancellationTokenSource.Token);
+
+    // Cancel the second request.
+    await cancellationTokenSource.CancelAsync();
+
+    // Assert 1: Second request is canceled while waiting for the semaphore.
+    await Assert.ThrowsAnyAsync<OperationCanceledException>(
+        () => secondRequest);
+
+    // Assert 2: Only the first request reached the HTTP handler.
+    Assert.Equal(1, handler.RequestCount);
+
+    // Act 3: Allow the first HTTP request to complete.
+    releaseResponse.SetResult(true);
+
+    var firstToken = await firstRequest;
+
+    // Assert 3: First request completes successfully.
+    Assert.Equal("fake-access-token-123", firstToken);
+    Assert.Equal(1, handler.RequestCount);
+}
+
 
 }

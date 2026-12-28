@@ -31,3 +31,12 @@ secrets.json
 
 # IDE
 .vscode/
+
+# Test results
+**/TestResults/
+
+# Local secrets and certificates
+*.pem
+*.key
+*.pfx
+*.p12

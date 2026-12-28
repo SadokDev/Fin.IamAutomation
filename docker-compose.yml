@@ -1,0 +1,31 @@
+services:
+  fintech-iamautomation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: fintech-iamautomation
+
+    restart: unless-stopped
+
+    environment:
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak-client-secret
+
+    volumes:
+      - type: volume
+        source: vault-agent-secrets
+        target: /run/secrets
+        read_only: true
+
+    networks:
+      - vault-network
+
+networks:
+  vault-network:
+    external: true
+    name: vault-network
+
+volumes:
+  vault-agent-secrets:
+    external: true
+    name: vault-agent-secrets

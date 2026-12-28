@@ -1,11 +1,31 @@
 ﻿using Fintech.IamAutomation.Authentication;
 using Fintech.IamAutomation.Configuration;
+using Fintech.IamAutomation.Administration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Fintech.IamAutomation.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+// Load Keycloak ClientSecret from Vault Agent rendered file.
+var secretFilePath =
+    Environment.GetEnvironmentVariable("KEYCLOAK_CLIENT_SECRET_FILE");
+
+if (string.IsNullOrWhiteSpace(secretFilePath))
+{
+    throw new InvalidOperationException(
+        "KEYCLOAK_CLIENT_SECRET_FILE environment variable is not configured.");
+}
+
+if (!File.Exists(secretFilePath))
+{
+    throw new FileNotFoundException(
+        "Keycloak ClientSecret file was not found.",
+        secretFilePath);
+}
+
+// Keycloak configuration
 builder.Services
     .AddOptions<KeycloakOptions>()
     .Bind(builder.Configuration.GetSection(KeycloakOptions.SectionName))
@@ -43,8 +63,25 @@ builder.Services.AddSingleton<
     IKeycloakTokenProvider,
     KeycloakTokenProvider>();
 
-var app = builder.Build();
+builder.Services.AddSingleton<
+    IKeycloakAdminClient,
+    KeycloakAdminClient>();
 
-Console.WriteLine("Fintech IAM Automation started.");
+builder.Services.AddSingleton<
+    IKeycloakClientSecretProvider>(
+    _ => new FileKeycloakClientSecretProvider(secretFilePath));
+
+builder.Services.AddHostedService<KeycloakMonitoringService>();
+
+builder.Services
+    .AddOptions<KeycloakMonitoringOptions>()
+    .Bind(builder.Configuration.GetSection(
+        KeycloakMonitoringOptions.SectionName))
+    .Validate(
+        options => options.IntervalSeconds > 0,
+        "Keycloak monitoring interval must be greater than zero.")
+    .ValidateOnStart();
+
+var app = builder.Build();
 
 await app.RunAsync();

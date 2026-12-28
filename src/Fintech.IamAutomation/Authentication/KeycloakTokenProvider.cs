@@ -11,6 +11,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
 {
     private readonly HttpClient _httpClient;
     private readonly KeycloakOptions _options;
+    private readonly IKeycloakClientSecretProvider _secretProvider;
 
     private static readonly TimeSpan TokenExpirationBuffer =
         TimeSpan.FromSeconds(30);
@@ -27,13 +28,15 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
     public KeycloakTokenProvider(
         IHttpClientFactory httpClientFactory,
         IOptions<KeycloakOptions> options,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IKeycloakClientSecretProvider secretProvider)
     {
         _httpClient = httpClientFactory.CreateClient(
             KeycloakHttpClientNames.Authentication);
 
         _options = options.Value;
         _timeProvider = timeProvider;
+        _secretProvider = secretProvider;
     }
 
     public async Task<string> GetAccessTokenAsync(
@@ -82,7 +85,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
         {
             ["grant_type"] = "client_credentials",
             ["client_id"] = _options.ClientId,
-            ["client_secret"] = _options.ClientSecret
+            ["client_secret"] = _secretProvider.GetClientSecret()
         };
 
         using var content = new FormUrlEncodedContent(formData);

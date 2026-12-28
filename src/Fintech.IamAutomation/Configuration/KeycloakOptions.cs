@@ -11,13 +11,13 @@ public sealed class KeycloakOptions
     public string Realm { get; init; } = string.Empty;
     [Required]
     public string ClientId { get; init; } = string.Empty;
-    [Required]
-    public string ClientSecret { get; init; } = string.Empty;
     
-    public bool IsValidBaseUrl(){
+    public bool IsValidBaseUrl()
+    {
         return Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri)
                && (uri.Scheme == Uri.UriSchemeHttp
-                   || uri.Scheme == Uri.UriSchemeHttps);
+                   || uri.Scheme == Uri.UriSchemeHttps)
+               && !string.IsNullOrWhiteSpace(uri.Host);
     }
     
 }
