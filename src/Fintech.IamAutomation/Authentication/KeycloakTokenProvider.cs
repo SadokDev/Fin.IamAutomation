@@ -136,7 +136,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
             expiresAt);
     }
 
-    private async Task<KeycloakOAuthErrorResponse?> ReadOAuthErrorAsync(
+    private static async Task<KeycloakOAuthErrorResponse?> ReadOAuthErrorAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
@@ -152,7 +152,7 @@ public sealed class KeycloakTokenProvider : IKeycloakTokenProvider
         }
     }
 
-    private async Task EnsureSuccessfulTokenResponseAsync(
+    private static async Task EnsureSuccessfulTokenResponseAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {

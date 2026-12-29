@@ -40,3 +40,6 @@ secrets.json
 *.key
 *.pfx
 *.p12
+
+# SonarQube
+.sonarqube/
